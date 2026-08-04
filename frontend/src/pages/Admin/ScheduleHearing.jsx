@@ -83,13 +83,18 @@ export default function ScheduleHearing() {
 
     setLoading(true);
     try {
-      await createHearing({
+      const payload = {
         caseId: formData.caseId,
         judgeId: formData.judgeId,
         hearingDate: hearingDateTime,
-        courtroom: formData.courtroom,
-        status: formData.status
-      });
+        date: hearingDateTime,
+        hearingTime: formData.hearingTime,
+        courtroom: formData.courtroom.trim(),
+        status: formData.status,
+        purpose: `Hearing for case ${formData.caseId}`
+      };
+
+      await createHearing(payload);
       toast.success('Hearing scheduled successfully');
       navigate('/admin/hearings');
     } catch (err) {

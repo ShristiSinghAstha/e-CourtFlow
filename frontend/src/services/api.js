@@ -1,12 +1,20 @@
 import axios from 'axios';
 
-const API = axios.create({ baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api' });
+const API = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
 // Attach token to admin requests
 API.interceptors.request.use((req) => {
-  const admin = JSON.parse(localStorage.getItem('admin'));
-  if (admin?.token) {
-    req.headers.Authorization = `Bearer ${admin.token}`;
+  try {
+    const storedAdmin = localStorage.getItem('admin');
+    if (storedAdmin) {
+      const admin = JSON.parse(storedAdmin);
+      if (admin?.token) {
+        req.headers = req.headers || {};
+        req.headers.Authorization = `Bearer ${admin.token}`;
+      }
+    }
+  } catch (err) {
+    console.error('Failed to attach auth token:', err);
   }
   return req;
 });

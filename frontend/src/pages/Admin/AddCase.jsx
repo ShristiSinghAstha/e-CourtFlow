@@ -73,7 +73,22 @@ export default function AddCase() {
 
     setLoading(true);
     try {
-      await createCase(formData);
+      const payload = {
+        caseNumber: formData.caseNumber.trim(),
+        title: formData.title.trim(),
+        caseType: formData.caseType,
+        filingDate: formData.filingDate || new Date().toISOString(),
+        status: formData.status,
+        plaintiffName: formData.parties?.petitioner?.trim() || formData.plaintiffName?.trim() || '',
+        defendantName: formData.parties?.respondent?.trim() || formData.defendantName?.trim() || '',
+        description: formData.description?.trim() || '',
+        parties: {
+          petitioner: formData.parties?.petitioner?.trim() || '',
+          respondent: formData.parties?.respondent?.trim() || ''
+        }
+      };
+
+      await createCase(payload);
       toast.success('Case created successfully');
       navigate('/admin/cases');
     } catch (err) {

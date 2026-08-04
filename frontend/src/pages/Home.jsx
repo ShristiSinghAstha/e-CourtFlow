@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getCaseStats, getJudgeStats, getHearingStats, getAllCases, getPublicHearings } from '../services/api';
 import { Bar, Pie, Line } from 'react-chartjs-2';
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement } from 'chart.js';
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement, Filler } from 'chart.js';
 import LoadingSpinner from '../components/LoadingSpinner';
 import toast from 'react-hot-toast';
 import SearchBar from '../components/SearchBar';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement);
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, PointElement, LineElement, Filler);
 
 export default function Home() {
   const [stats, setStats] = useState(null);
@@ -200,8 +200,8 @@ export default function Home() {
             { label: 'Total Judges', value: stats?.totalJudges, icon: '👨‍⚖️' },
             { label: 'Ongoing Cases', value: stats?.ongoingCases, icon: '📋' },
             { label: 'Upcoming Hearings', value: stats?.upcomingHearings, icon: '📅' }
-          ].map((item, idx) => (
-            <div key={idx} className="bg-[#F8F5F0] p-6 text-center border border-[#E8E0D5] hover:shadow-lg transition-shadow">
+          ].map((item) => (
+            <div key={item.label} className="bg-[#F8F5F0] p-6 text-center border border-[#E8E0D5] hover:shadow-lg transition-shadow">
               <div className="text-3xl mb-3 text-[#C5A059]">{item.icon}</div>
               <p className="text-[#5D6D7E] text-sm uppercase tracking-wider mb-2">{item.label}</p>
               <p className="text-4xl font-light text-[#2C3E50]">{item.value || 0}</p>
@@ -352,8 +352,8 @@ export default function Home() {
             <p className="text-[#5D6D7E]">No recent cases available</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {recentCases.map(caseItem => (
-                <div key={caseItem.id} className="bg-[#F8F5F0] p-6 hover:shadow-md transition-shadow border border-[#E8E0D5]">
+              {recentCases.map((caseItem, index) => (
+                <div key={caseItem._id || caseItem.id || caseItem.caseNumber || `case-${index}`} className="bg-[#F8F5F0] p-6 hover:shadow-md transition-shadow border border-[#E8E0D5]">
                   <p className="font-medium text-lg mb-2 text-[#2C3E50]">{caseItem.caseNumber || 'N/A'}</p>
                   <p className="text-[#5D6D7E] text-sm mb-3 line-clamp-2">{caseItem.title || 'Untitled'}</p>
                   <div className="flex justify-between items-center">
@@ -386,8 +386,8 @@ export default function Home() {
             <p className="text-[#5D6D7E]">No upcoming hearings</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {upcomingHearings.map(hearing => (
-                <div key={hearing.id} className="bg-[#F8F5F0] p-6 hover:shadow-md transition-shadow border border-[#E8E0D5]">
+              {upcomingHearings.map((hearing, index) => (
+                <div key={hearing._id || hearing.id || hearing.caseNumber || `hearing-${index}`} className="bg-[#F8F5F0] p-6 hover:shadow-md transition-shadow border border-[#E8E0D5]">
                   <div className="flex justify-between items-start mb-3">
                     <p className="font-medium text-[#2C3E50]">{hearing.caseNumber || 'N/A'}</p>
                     <span className="text-xs bg-[#C5A059]/20 text-[#8B4513] px-2 py-1 rounded">Upcoming</span>

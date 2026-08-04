@@ -7,19 +7,24 @@ const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
 const API = axios.create({ 
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api' 
+  baseURL: import.meta.env.VITE_API_URL || '/api' 
 });
 
 /**
  * Add JWT token to request headers if available
  */
 API.interceptors.request.use((config) => {
-  const storedAdmin = localStorage.getItem('admin');
-  if (storedAdmin) {
-    const admin = JSON.parse(storedAdmin);
-    if (admin.token) {
-      config.headers.Authorization = `Bearer ${admin.token}`;
+  try {
+    const storedAdmin = localStorage.getItem('admin');
+    if (storedAdmin) {
+      const admin = JSON.parse(storedAdmin);
+      if (admin?.token) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${admin.token}`;
+      }
     }
+  } catch (err) {
+    console.error('Failed to attach auth token:', err);
   }
   return config;
 }, error => Promise.reject(error));
