@@ -63,4 +63,21 @@ router.get('/verify', protect, (req, res) => {
   });
 });
 
+/**
+ * GET /api/auth/validate
+ * Validate the current JWT token and return the admin info
+ */
+router.get('/validate', protect, (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Token is valid',
+    admin: {
+      id: req.admin._id,
+      name: req.admin.name,
+      email: req.admin.email,
+      role: req.admin.role
+    }
+  });
+});
+
 module.exports = router;

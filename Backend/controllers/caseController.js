@@ -62,7 +62,12 @@ const getAllCases = async (req, res) => {
 // Admin: Create case
 const createCase = async (req, res) => {
   try {
-    const newCase = await Case.create(req.body);
+    const payload = {
+      ...req.body,
+      caseId: req.body.caseId || `ECF-${Date.now()}-${Math.floor(100000 + Math.random() * 900000)}`
+    };
+
+    const newCase = await Case.create(payload);
     res.status(201).json(newCase);
   } catch (err) {
     res.status(400).json({ message: err.message });

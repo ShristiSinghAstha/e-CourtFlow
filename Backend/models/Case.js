@@ -4,7 +4,7 @@ const CaseSchema = new mongoose.Schema({
   caseId: { 
     type: String, 
     unique: true,
-    required: true   // ✅ prevent null
+    sparse: true
   },
 
   caseNumber: { 
@@ -55,15 +55,5 @@ const CaseSchema = new mongoose.Schema({
   }]
 
 }, { timestamps: true });
-
-
-// ✅ Better Unique Case ID Generator (No Duplicate Risk)
-CaseSchema.pre('validate', async function(next) {
-  if (!this.caseId) {
-    const random = Math.floor(100000 + Math.random() * 900000);
-    this.caseId = `ECF-${Date.now()}-${random}`;
-  }
-  next();
-});
 
 module.exports = mongoose.model('Case', CaseSchema);
