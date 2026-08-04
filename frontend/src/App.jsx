@@ -18,6 +18,7 @@ import Court from './pages/Court';
 // Admin Pages
 import Login from './pages/Admin/Login';
 import Dashboard from './pages/Admin/Dashboard';
+import Activity from './pages/Admin/Activity';
 import AdminCases from './pages/Admin/Cases';
 import AddCase from './pages/Admin/AddCase';
 import AddJudge from './pages/Admin/AddJudge';
@@ -43,10 +44,12 @@ function App() {
           <Route path="/judge/:id" element={<JudgeProfile />} />
           <Route path="/judge-search" element={<JudgeSearch />} />
           <Route path="/court" element={<Court />} />
+          <Route path="/hearings" element={<Court />} />
           
           {/* Admin Routes */}
           <Route path="/admin/login" element={<Login />} />
           <Route path="/admin" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+          <Route path="/admin/activity" element={<PrivateRoute><Activity /></PrivateRoute>} />
           <Route path="/admin/cases" element={<PrivateRoute><AdminCases /></PrivateRoute>} />
           <Route path="/admin/cases/new" element={<PrivateRoute><AddCase /></PrivateRoute>} />
           <Route path="/admin/judges" element={<PrivateRoute><AdminJudges /></PrivateRoute>} />

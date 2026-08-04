@@ -6,6 +6,31 @@ const AuthContext = createContext();
 
 export const useAuth = () => useContext(AuthContext);
 
+const AUTH_STORAGE_KEY = 'admin';
+
+const getStoredAdmin = () => {
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const storedAdmin = window.sessionStorage.getItem(AUTH_STORAGE_KEY);
+    return storedAdmin ? JSON.parse(storedAdmin) : null;
+  } catch (err) {
+    console.error('Failed to read stored admin data:', err);
+    return null;
+  }
+};
+
+const persistAdmin = (adminData) => {
+  if (typeof window === 'undefined') return;
+  window.sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(adminData));
+};
+
+const clearStoredAdmin = () => {
+  if (typeof window === 'undefined') return;
+  window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  window.localStorage.removeItem(AUTH_STORAGE_KEY);
+};
+
 const API = axios.create({ 
   baseURL: import.meta.env.VITE_API_URL || '/api' 
 });
@@ -15,13 +40,10 @@ const API = axios.create({
  */
 API.interceptors.request.use((config) => {
   try {
-    const storedAdmin = localStorage.getItem('admin');
-    if (storedAdmin) {
-      const admin = JSON.parse(storedAdmin);
-      if (admin?.token) {
-        config.headers = config.headers || {};
-        config.headers.Authorization = `Bearer ${admin.token}`;
-      }
+    const admin = getStoredAdmin();
+    if (admin?.token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${admin.token}`;
     }
   } catch (err) {
     console.error('Failed to attach auth token:', err);
@@ -36,7 +58,7 @@ API.interceptors.response.use(
   response => response,
   error => {
     if (error.response?.status === 401 || error.response?.status === 403) {
-      localStorage.removeItem('admin');
+      clearStoredAdmin();
     }
     return Promise.reject(error);
   }
@@ -47,40 +69,13 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   /**
-   * Initialize auth from localStorage on mount
-   * By default, no one is logged in as admin until they explicitly log in.
+   * Initialize auth state on mount.
+   * Do not restore a previous session automatically so the admin dashboard
+   * always requires a fresh login attempt.
    */
   useEffect(() => {
-    const storedAdmin = localStorage.getItem('admin');
-    if (storedAdmin) {
-      try {
-        const adminData = JSON.parse(storedAdmin);
-        // Verify stored admin has required properties (token, email, role)
-        if (adminData && adminData.token && adminData.email && adminData.role) {
-          // Verify token with backend
-          API.get('/auth/validate')
-            .then(() => {
-              // Token valid
-              setAdmin(adminData);
-            })
-            .catch(() => {
-              // Invalid token, clear storage
-              localStorage.removeItem('admin');
-            })
-            .finally(() => {
-              setLoading(false);
-            });
-          return; // exit early, loading will be set in then/catch
-        } else {
-          // Corrupt data, clear it
-          localStorage.removeItem('admin');
-        }
-      } catch (err) {
-        console.error('Failed to parse stored admin data:', err);
-        localStorage.removeItem('admin');
-      }
-    }
-    // If no stored admin or after clearing, finish loading
+    clearStoredAdmin();
+    setAdmin(null);
     setLoading(false);
   }, []);
 
@@ -114,7 +109,7 @@ export const AuthProvider = ({ children }) => {
         token: data.token
       };
       
-      localStorage.setItem('admin', JSON.stringify(adminData));
+      persistAdmin(adminData);
       setAdmin(adminData);
       toast.success(`Welcome ${data.name}!`);
       return true;
@@ -130,7 +125,7 @@ export const AuthProvider = ({ children }) => {
    * Logout admin user and clear session
    */
   const logout = () => {
-    localStorage.removeItem('admin');
+    clearStoredAdmin();
     setAdmin(null);
     toast.success('Logged out successfully');
   };

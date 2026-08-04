@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { getAllCases } from '../services/api';
 import CaseCard from '../components/CaseCard';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -6,9 +7,16 @@ import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 
 export default function Cases() {
+  const location = useLocation();
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('All');
+
+  const queryParams = new URLSearchParams(location.search);
+  const selectedType = queryParams.get('type');
+  const typeLabel = selectedType
+    ? selectedType.charAt(0).toUpperCase() + selectedType.slice(1)
+    : 'All';
 
   useEffect(() => {
     const loadCases = async () => {
@@ -24,7 +32,14 @@ export default function Cases() {
     loadCases();
   }, []);
 
-  const filteredCases = filter === 'All' ? cases : cases.filter(c => c.status === filter);
+  const filteredCases = cases.filter((c) => {
+    const matchesStatus = filter === 'All' ? true : c.status === filter;
+    const matchesType = !selectedType
+      ? true
+      : (c.caseType || '').toLowerCase() === selectedType.toLowerCase();
+
+    return matchesStatus && matchesType;
+  });
 
   if (loading) return <LoadingSpinner />;
 
@@ -52,7 +67,7 @@ export default function Cases() {
             <div className="flex items-center text-sm text-gray-300">
               <Link to="/" className="hover:text-[#C5A059] transition-colors">Home</Link>
               <span className="mx-2">/</span>
-              <span className="text-[#C5A059]">All Cases</span>
+              <span className="text-[#C5A059]">{typeLabel} Cases</span>
             </div>
           </div>
         </div>
@@ -63,7 +78,7 @@ export default function Cases() {
         {/* Header with Stats */}
         <div className="flex justify-between items-center mb-12">
           <div>
-            <h2 className="text-3xl font-light text-[#2C3E50] mb-2">All Cases</h2>
+            <h2 className="text-3xl font-light text-[#2C3E50] mb-2">{typeLabel} Cases</h2>
             <p className="text-[#5D6D7E]">
               Showing {filteredCases.length} of {cases.length} total cases
             </p>

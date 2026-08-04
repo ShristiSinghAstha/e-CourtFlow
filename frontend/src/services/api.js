@@ -1,17 +1,28 @@
 import axios from 'axios';
 
+const AUTH_STORAGE_KEY = 'admin';
+
+const getStoredAdmin = () => {
+  if (typeof window === 'undefined') return null;
+
+  try {
+    const storedAdmin = window.sessionStorage.getItem(AUTH_STORAGE_KEY);
+    return storedAdmin ? JSON.parse(storedAdmin) : null;
+  } catch (err) {
+    console.error('Failed to read stored admin data:', err);
+    return null;
+  }
+};
+
 const API = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
 // Attach token to admin requests
 API.interceptors.request.use((req) => {
   try {
-    const storedAdmin = localStorage.getItem('admin');
-    if (storedAdmin) {
-      const admin = JSON.parse(storedAdmin);
-      if (admin?.token) {
-        req.headers = req.headers || {};
-        req.headers.Authorization = `Bearer ${admin.token}`;
-      }
+    const admin = getStoredAdmin();
+    if (admin?.token) {
+      req.headers = req.headers || {};
+      req.headers.Authorization = `Bearer ${admin.token}`;
     }
   } catch (err) {
     console.error('Failed to attach auth token:', err);

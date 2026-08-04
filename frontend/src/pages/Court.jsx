@@ -34,14 +34,14 @@ export default function Court() {
   
   // Show upcoming scheduled hearings (not just today's)
   const upcomingHearings = hearings.filter(h => {
-    const raw = h.hearingDate || h.date;
-    if (!raw) return false;
+    const raw = h.hearingDate || h.date || h.hearing_datetime;
+    if (!raw) return true;
     const hearingDate = new Date(raw);
-    // Show hearings from today onwards that are scheduled
-    return hearingDate >= today && (h.status === 'Scheduled' || !h.status);
+    const isScheduled = !h.status || h.status === 'Scheduled' || h.status === 'scheduled';
+    return hearingDate >= today && isScheduled;
   }).sort((a, b) => {
-    const dateA = new Date(a.hearingDate || a.date);
-    const dateB = new Date(b.hearingDate || b.date);
+    const dateA = new Date(a.hearingDate || a.date || a.hearing_datetime);
+    const dateB = new Date(b.hearingDate || b.date || b.hearing_datetime);
     return dateA - dateB;
   });
 
@@ -53,7 +53,7 @@ export default function Court() {
   // Filter hearings based on status
   const filteredHearings = hearingFilter === 'All'
     ? upcomingHearings
-    : upcomingHearings.filter(h => h.status === hearingFilter);
+    : upcomingHearings.filter(h => (h.status || 'Scheduled').toLowerCase() === hearingFilter.toLowerCase());
 
   const getAvailabilityColor = (status) => {
     switch(status?.toLowerCase()) {
@@ -261,7 +261,7 @@ export default function Court() {
                       <div>
                         <p className="text-xs text-[#5D6D7E] uppercase tracking-wider">Time</p>
                         <p className="text-sm text-[#2C3E50]">
-                          {hearing.hearingTime || new Date(hearing.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {hearing.hearingTime || (hearing.date ? new Date(hearing.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'TBD')}
                         </p>
                       </div>
                       <div>
