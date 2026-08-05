@@ -1,8 +1,8 @@
 // inspectAdmin.js
-// Usage: node inspectAdmin.js <email>
+// Usage: node scripts/inspectAdmin.js <email>
 require('dotenv').config();
 const mongoose = require('mongoose');
-const Admin = require('./models/Admin');
+const Admin = require('../models/Admin');
 
 const [,, email] = process.argv;
 if (!email) {

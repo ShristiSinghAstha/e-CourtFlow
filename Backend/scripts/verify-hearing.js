@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const Hearing = require('./models/Hearing');
+const Hearing = require('../models/Hearing');
 
 (async () => {
   try {

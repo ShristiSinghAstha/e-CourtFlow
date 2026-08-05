@@ -1,8 +1,8 @@
 // updateAdmin.js
-// Usage: node updateAdmin.js <email> <newName>
+// Usage: node scripts/updateAdmin.js <email> <newName>
 require('dotenv').config();
 const mongoose = require('mongoose');
-const Admin = require('./models/Admin');
+const Admin = require('../models/Admin');
 
 const [,, email, newName] = process.argv;
 if (!email || !newName) {

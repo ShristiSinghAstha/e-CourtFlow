@@ -1,11 +1,11 @@
 // resetAdminPassword.js
-// Usage: node resetAdminPassword.js <email> <newPlainPassword>
-// Example: node resetAdminPassword.js superadmin@gmail.com superadmin123
+// Usage: node scripts/resetAdminPassword.js <email> <newPlainPassword>
+// Example: node scripts/resetAdminPassword.js superadmin@gmail.com superadmin123
 
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const Admin = require('./models/Admin');
+const Admin = require('../models/Admin');
 
 const [,, email, newPassword] = process.argv;
 if (!email || !newPassword) {
